@@ -1,0 +1,9 @@
+/build/
+/build-*/
+/cmake-build-*/
+/uploads/
+/.tinyweb_tmp/
+*.part
+__pycache__/
+*.pyc
+.DS_Store

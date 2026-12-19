@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="description" content="TinyWeb 文件中转站：在浏览器里上传、保存和下载文件。">
+  <title>TinyWeb · 文件中转站</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="icon-upload" viewBox="0 0 24 24">
+      <path d="M12 16V4"/>
+      <path d="m7 9 5-5 5 5"/>
+      <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7"/>
+      <path d="m16.5 16.5 4 4"/>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 0 0-14.9-3"/>
+      <path d="M4 4v4h4"/>
+      <path d="M4 13a8 8 0 0 0 14.9 3"/>
+      <path d="M20 20v-4h-4"/>
+    </symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24">
+      <path d="M12 4v12"/>
+      <path d="m7 11 5 5 5-5"/>
+      <path d="M4 20h16"/>
+    </symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24">
+      <path d="m6 6 12 12"/>
+      <path d="m18 6-12 12"/>
+    </symbol>
+    <symbol id="icon-inbox" viewBox="0 0 24 24">
+      <path d="M22 12h-6l-2 3h-4l-2-3H2"/>
+      <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+    </symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 8v5"/>
+      <path d="M12 16.5h.01"/>
+    </symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24">
+      <path d="m5 12 4 4L19 6"/>
+    </symbol>
+  </svg>
+
+  <div class="page">
+    <header class="container topbar">
+      <a class="brand" href="/" aria-label="TinyWeb 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon brand-icon"><use href="#icon-upload"></use></svg>
+        </span>
+        <span class="brand-copy">
+          <strong>TinyWeb</strong>
+          <small>文件中转站</small>
+        </span>
+      </a>
+      <div id="serverStatus" class="status status--pending" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">正在连接</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow">SELF-HOSTED · LAN FILE STATION</p>
+          <h1 id="heroTitle">拖进来，<br><span class="marker">传出去。</span></h1>
+          <p class="lede">一个跑在 Linux 上的 C++ 文件服务器。上传、保存、下载，都在你的浏览器和这台机器之间完成。</p>
+          <dl class="stats" aria-label="文件库概况">
+            <div class="stat">
+              <dt>文件总数</dt>
+              <dd id="statCount">—</dd>
+            </div>
+            <div class="stat">
+              <dt>占用空间</dt>
+              <dd id="statTotal">—</dd>
+            </div>
+            <div class="stat">
+              <dt>单文件上限</dt>
+              <dd id="statLimit">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <section class="upload-card card" aria-labelledby="uploadTitle">
+          <div class="card-head">
+            <div>
+              <p class="card-kicker">UPLOAD</p>
+              <h2 id="uploadTitle">上传文件</h2>
+            </div>
+            <span id="limitPill" class="pill">单文件 ≤ —</span>
+          </div>
+
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="选择文件，或将文件拖到页面任意位置上传">
+            <span class="dropzone-icon" aria-hidden="true">
+              <svg class="icon"><use href="#icon-upload"></use></svg>
+            </span>
+            <span class="dropzone-title">把文件拖到这里</span>
+            <span class="dropzone-hint">松开即可上传，也可以</span>
+            <span class="btn btn-primary dropzone-btn">选择文件</span>
+            <span class="dropzone-foot">支持多选 · 同名文件自动编号，不会覆盖</span>
+          </div>
+          <input id="fileInput" type="file" multiple hidden>
+
+          <div id="queueSection" class="queue" hidden>
+            <div class="queue-head">
+              <h3>传输队列</h3>
+              <span id="queueSummary" class="queue-summary"></span>
+            </div>
+            <ul id="queueList" class="queue-list"></ul>
+          </div>
+        </section>
+      </section>
+
+      <section class="files-card card" aria-labelledby="filesTitle">
+        <div class="files-head">
+          <div class="files-title-wrap">
+            <p class="card-kicker">LIBRARY</p>
+            <h2 id="filesTitle">文件库 <span id="fileCountBadge" class="count-badge">0</span></h2>
+          </div>
+          <div class="file-tools">
+            <label class="search" for="searchInput">
+              <span class="visually-hidden">搜索文件</span>
+              <svg class="icon search-icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+              <input id="searchInput" type="search" placeholder="搜索文件名…" autocomplete="off" spellcheck="false">
+            </label>
+            <button id="refreshBtn" class="icon-btn" type="button" aria-label="刷新文件列表" title="刷新文件列表">
+              <svg class="icon" aria-hidden="true"><use href="#icon-refresh"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="filesBody" class="files-body">
+          <div class="state">
+            <div class="state-art">
+              <span class="spinner" aria-hidden="true"></span>
+            </div>
+            <p class="state-title">正在读取文件列表…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container footer">
+      <span>TinyWeb · 数据直接保存在服务器磁盘</span>
+      <span class="footer-sep" aria-hidden="true"></span>
+      <span>无鉴权 / 无 TLS，请仅在可信局域网使用</span>
+    </footer>
+  </div>
+
+  <div class="drop-overlay" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <span class="drop-overlay-icon">
+        <svg class="icon"><use href="#icon-upload"></use></svg>
+      </span>
+      <strong>松开鼠标，上传文件</strong>
+      <span>文件会保存到服务器磁盘</span>
+    </div>
+  </div>
+
+  <div id="toastHost" class="toast-host" role="status" aria-live="polite"></div>
+</body>
+</html>

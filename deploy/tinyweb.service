@@ -1,0 +1,31 @@
+[Unit]
+Description=TinyWeb LAN file server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tinyweb
+Group=tinyweb
+WorkingDirectory=/var/lib/tinyweb
+ExecStart=/usr/local/bin/tinyweb --bind 0.0.0.0 --port 8080 --root /var/lib/tinyweb/uploads --threads 8 --max-upload-mb 512
+Restart=on-failure
+RestartSec=2
+
+# Hardening. The upload directory is the only writable path.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET
+RestrictRealtime=true
+LockPersonality=true
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/tinyweb
+
+[Install]
+WantedBy=multi-user.target
